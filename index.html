@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY SIDE — מחשבון רווח והפסד</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #13161d;
+  --surface2: #1a1e28;
+  --surface3: #21263300;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f2f7;
+  --text2: #8a8fa8;
+  --text3: #555a70;
+  --accent: #4f7cff;
+  --accent2: #3d62e0;
+  --green: #22c98b;
+  --green-bg: rgba(34,201,139,0.1);
+  --green-border: rgba(34,201,139,0.25);
+  --red: #ff5b5b;
+  --red-bg: rgba(255,91,91,0.1);
+  --red-border: rgba(255,91,91,0.25);
+  --amber: #f5a623;
+  --amber-bg: rgba(245,166,35,0.1);
+  --amber-border: rgba(245,166,35,0.25);
+  --blue-bg: rgba(79,124,255,0.1);
+  --blue-border: rgba(79,124,255,0.25);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Heebo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  direction: rtl;
+}
+
+/* HEADER */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: #fff;
+}
+
+.logo-text { font-size: 15px; font-weight: 600; color: var(--text); }
+.logo-sub { font-size: 11px; color: var(--text2); }
+
+.header-actions { display: flex; gap: 8px; align-items: center; }
+
+.btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent2); }
+
+.btn-danger {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  color: var(--red);
+}
+.btn-danger:hover { background: rgba(255,91,91,0.18); }
+
+/* SCENARIO BAR */
+.scenario-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.scenario-tab {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Heebo', sans-serif;
+  white-space: nowrap;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.scenario-tab:hover { border-color: var(--border2); color: var(--text); }
+.scenario-tab.active { background: var(--blue-bg); border-color: var(--blue-border); color: var(--accent); }
+
+.scenario-tab .close-btn {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: var(--text2);
+  font-size: 10px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.scenario-tab .close-btn:hover { background: var(--red-bg); color: var(--red); }
+
+.add-scenario {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px dashed var(--border2);
+  background: transparent;
+  color: var(--text3);
+  font-family: 'Heebo', sans-serif;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.add-scenario:hover { border-color: var(--accent); color: var(--accent); }
+
+/* MAIN LAYOUT */
+.main { display: flex; height: calc(100vh - 107px); overflow: hidden; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 380px;
+  min-width: 380px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.section {
+  margin-bottom: 24px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-total {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+}
+
+.section-body { }
+.section-body.collapsed { display: none; }
+
+.chevron {
+  width: 16px; height: 16px;
+  color: var(--text3);
+  transition: transform 0.2s;
+  font-size: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.chevron.open { transform: rotate(180deg); }
+
+/* SLIDER ROW */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.slider-label {
+  font-size: 12px;
+  color: var(--text2);
+  min-width: 110px;
+  text-align: right;
+}
+
+.slider-wrap { flex: 1; position: relative; }
+
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+.slider-val {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 68px;
+  text-align: left;
+  direction: ltr;
+}
+
+.sub-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-right: 8px;
+}
+
+.sub-label {
+  font-size: 12px;
+  color: var(--text2);
+  min-width: 100px;
+  text-align: right;
+}
+
+.sub-val {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  min-width: 68px;
+  text-align: left;
+  direction: ltr;
+}
+
+.sub-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 8px 0;
+}
+
+.subtotal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0 4px;
+  font-size: 12px;
+  color: var(--text2);
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+.subtotal-row strong { color: var(--text); font-weight: 600; }
+
+.avg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--blue-bg);
+  border: 1px solid var(--blue-border);
+  color: var(--accent);
+  margin-right: 6px;
+}
+
+.note {
+  font-size: 11px;
+  color: var(--text3);
+  margin: -6px 0 8px;
+  padding-right: 8px;
+}
+
+/* SAL ROWS (auto-calculated) */
+.auto-sal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.auto-sal-row:last-of-type { border-bottom: none; }
+.auto-sal-name { color: var(--text2); min-width: 52px; }
+.auto-sal-formula { flex: 1; color: var(--text3); font-size: 11px; }
+.auto-sal-val { font-weight: 600; color: var(--text); min-width: 72px; text-align: left; direction: ltr; }
+
+.auto-badge-label {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--green-bg);
+  border: 1px solid var(--green-border);
+  color: var(--green);
+  margin-right: 6px;
+}
+
+/* CONTENT AREA */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.content::-webkit-scrollbar { width: 4px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* TOP METRICS */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; left: 0;
+  height: 2px;
+}
+
+.metric-card.green::before { background: var(--green); }
+.metric-card.red::before { background: var(--red); }
+.metric-card.amber::before { background: var(--amber); }
+.metric-card.blue::before { background: var(--accent); }
+
+.metric-label {
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.metric-value.green { color: var(--green); }
+.metric-value.red { color: var(--red); }
+.metric-value.amber { color: var(--amber); }
+.metric-value.blue { color: var(--accent); }
+.metric-value.neutral { color: var(--text); }
+
+.metric-sub {
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* BREAKEVEN BAR */
+.be-bar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.be-bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.be-bar-title { font-size: 13px; font-weight: 600; color: var(--text); }
+
+.status-pill {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.status-pill.profit { background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green); }
+.status-pill.loss { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red); }
+.status-pill.break { background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber); }
+
+.be-progress {
+  height: 10px;
+  background: var(--surface2);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.be-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1), background 0.3s;
+}
+
+.be-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* BE SCENARIOS */
+.be-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.be-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+
+.be-card-label { font-size: 11px; color: var(--text3); margin-bottom: 8px; }
+.be-card-value {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  line-height: 1;
+}
+.be-card-value.green { color: var(--green); }
+.be-card-value.red { color: var(--red); }
+.be-card-sub { font-size: 10px; color: var(--text3); }
+
+.be-card.achieved { border-color: var(--green-border); background: rgba(34,201,139,0.04); }
+.be-card.not-achieved { border-color: var(--red-border); background: rgba(255,91,91,0.03); }
+
+/* VAR SAL BREAKDOWN */
+.breakdown-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.breakdown-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.breakdown-row:last-child { border-bottom: none; }
+
+.breakdown-name { font-size: 13px; color: var(--text); min-width: 60px; font-weight: 500; }
+.breakdown-formula { font-size: 11px; color: var(--text3); flex: 1; }
+.breakdown-val { font-size: 13px; font-weight: 600; color: var(--text); min-width: 80px; text-align: left; direction: ltr; }
+
+.breakdown-bar-wrap { flex: 1; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.breakdown-bar { height: 100%; border-radius: 2px; background: var(--amber); transition: width 0.4s; }
+
+/* EXPENSE CHART */
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.chart-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 16px; }
+
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.donut-legend { flex: 1; }
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--text2);
+}
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.legend-val { margin-right: auto; font-weight: 500; color: var(--text); font-size: 11px; }
+
+/* HISTORY */
+.history-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.history-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+
+.history-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+  border-radius: var(--radius-sm);
+}
+.history-row:hover { background: var(--surface2); padding: 10px 8px; }
+.history-row:last-child { border-bottom: none; }
+
+.history-name { font-weight: 500; color: var(--text); flex: 1; }
+.history-date { color: var(--text3); font-size: 11px; min-width: 80px; }
+.history-profit { font-weight: 600; min-width: 80px; text-align: left; direction: ltr; }
+.history-profit.pos { color: var(--green); }
+.history-profit.neg { color: var(--red); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 24px;
+  width: 400px;
+  transform: translateY(10px);
+  transition: transform 0.2s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px; }
+
+.modal-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  direction: rtl;
+  margin-bottom: 16px;
+}
+.modal-input:focus { border-color: var(--accent); }
+
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-size: 13px;
+  color: var(--text);
+  z-index: 300;
+  transition: transform 0.3s;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* PRINT */
+@media print {
+  .header, .scenario-bar, .sidebar { display: none; }
+  .main { height: auto; overflow: visible; }
+  .content { padding: 0; overflow: visible; }
+  body { background: white; color: black; }
+}
+
+@media (max-width: 900px) {
+  .main { flex-direction: column; height: auto; }
+  .sidebar { width: 100%; min-width: unset; border-left: none; border-top: 1px solid var(--border); max-height: 50vh; }
+  .metrics-grid, .be-grid { grid-template-columns: repeat(2, 1fr); }
+  .chart-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">MS</div>
+    <div>
+      <div class="logo-text">MY SIDE</div>
+      <div class="logo-sub">מחשבון רווח והפסד</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="exportPDF()">ייצוא PDF</button>
+    <button class="btn btn-ghost" onclick="saveScenario()">שמור תרחיש</button>
+    <button class="btn btn-primary" onclick="openNewScenarioModal()">+ תרחיש חדש</button>
+  </div>
+</div>
+
+<!-- SCENARIO BAR -->
+<div class="scenario-bar" id="scenarioBar">
+  <button class="scenario-tab active" data-id="0" onclick="switchScenario(0)">
+    <span>תרחיש נוכחי</span>
+  </button>
+  <button class="add-scenario" onclick="openNewScenarioModal()">+ הוסף תרחיש</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR (inputs) -->
+  <div class="sidebar">
+
+    <!-- INCOME Y1 -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('y1')">
+        <div class="section-title">
+          <span>◆</span> יד 1
+          <span class="avg-badge" id="avg-y1-badge">₪40,000/עסקה</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-total" id="sub-y1">₪40,000</span>
+          <div class="chevron open" id="chev-y1">▼</div>
+        </div>
+      </div>
+      <div class="section-body" id="body-y1">
+        <div class="slider-row">
+          <span class="slider-label">עסקאות רגיל (₪40K)</span>
+          <input type="range" id="s-y1r" min="0" max="20" step="1" value="1">
+          <span class="slider-val" id="v-y1r">1</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">עסקאות שת"פ (₪60K)</span>
+          <input type="range" id="s-y1s" min="0" max="20" step="1" value="0">
+          <span class="slider-val" id="v-y1s">0</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">צד קבלן לעסקה</span>
+          <input type="range" id="s-kablan-per" min="0" max="30000" step="500" value="0">
+          <span class="slider-val" id="v-kablan-per">₪0</span>
+        </div>
+        <div class="note" id="note-y1">יד 1 רגיל = ₪40,000 + ₪0 = <strong>₪40,000</strong></div>
+      </div>
+    </div>
+
+    <!-- INCOME Y2 -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('y2')">
+        <div class="section-title">
+          <span>◆</span> יד 2
+          <span class="avg-badge" id="avg-y2-badge">₪50,000/עסקה</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-total" id="sub-y2">₪250,000</span>
+          <div class="chevron open" id="chev-y2">▼</div>
+        </div>
+      </div>
+      <div class="section-body" id="body-y2">
+        <div class="slider-row">
+          <span class="slider-label">עסקאות רגיל (₪50K)</span>
+          <input type="range" id="s-y2r" min="0" max="20" step="1" value="5">
+          <span class="slider-val" id="v-y2r">5</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">עסקאות שת"פ (₪30K)</span>
+          <input type="range" id="s-y2s" min="0" max="20" step="1" value="0">
+          <span class="slider-val" id="v-y2s">0</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">עמלת מוכר לעסקה</span>
+          <input type="range" id="s-mocher-per" min="0" max="20000" step="500" value="0">
+          <span class="slider-val" id="v-mocher-per">₪0</span>
+        </div>
+        <div class="note" id="note-y2">יד 2 רגיל = ₪50,000 + ₪0 = <strong>₪50,000</strong></div>
+      </div>
+    </div>
+
+    <!-- EXTRA INCOME -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('extra')">
+        <div class="section-title"><span>◆</span> הכנסות נוספות</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-total" id="sub-extra">₪25,000</span>
+          <div class="chevron open" id="chev-extra">▼</div>
+        </div>
+      </div>
+      <div class="section-body" id="body-extra">
+        <div class="slider-row">
+          <span class="slider-label">הסכמי ליווי (₪5K)</span>
+          <input type="range" id="s-livuy" min="0" max="20" step="1" value="5">
+          <span class="slider-val" id="v-livuy">5</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">הכנסות ניהול (₪1K)</span>
+          <input type="range" id="s-nihul" min="0" max="200" step="5" value="0">
+          <span class="slider-val" id="v-nihul">0</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">הכנסות שיפוצים (₪5K)</span>
+          <input type="range" id="s-shif" min="0" max="20" step="1" value="0">
+          <span class="slider-val" id="v-shif">0</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="sub-divider">
+
+    <!-- VAR SALARY (auto) -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('varsal')">
+        <div class="section-title">
+          <span>◆</span> שכר משתנה
+          <span class="auto-badge-label">אוטומטי</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-total" id="sub-sal-var" style="color:var(--amber);">₪0</span>
+          <div class="chevron open" id="chev-varsal">▼</div>
+        </div>
+      </div>
+      <div class="section-body" id="body-varsal">
+        <div class="auto-sal-row">
+          <span class="auto-sal-name">עידו</span>
+          <span class="auto-sal-formula" id="f-ido">MAX(₪15K, 4% מ-₪0)</span>
+          <span class="auto-sal-val" id="v-ido-calc">₪15,000</span>
+        </div>
+        <div class="auto-sal-row">
+          <span class="auto-sal-name">שניר</span>
+          <span class="auto-sal-formula" id="f-snir">₪2,000 × 6 עסקאות</span>
+          <span class="auto-sal-val" id="v-snir-calc">₪12,000</span>
+        </div>
+        <div class="auto-sal-row">
+          <span class="auto-sal-name">אריה</span>
+          <span class="auto-sal-formula" id="f-arye">₪3,750 × 5 יד 2</span>
+          <span class="auto-sal-val" id="v-arye-calc">₪18,750</span>
+        </div>
+        <div class="auto-sal-row">
+          <span class="auto-sal-name">מור</span>
+          <span class="auto-sal-formula" id="f-mor">מדורג + ₪300/ליווי</span>
+          <span class="auto-sal-val" id="v-mor-calc">₪0</span>
+        </div>
+        <div class="auto-sal-row">
+          <span class="auto-sal-name">תמרה</span>
+          <span class="auto-sal-formula" id="f-tamara">₪600 × 5 ליווי</span>
+          <span class="auto-sal-val" id="v-tamara-calc">₪3,000</span>
+        </div>
+        <div class="auto-sal-row">
+          <span class="auto-sal-name">משה</span>
+          <span class="auto-sal-formula" id="f-moshe">₪1,000 × 6 עסקאות</span>
+          <span class="auto-sal-val" id="v-moshe-calc">₪6,000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FIXED SALARY -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('fixsal')">
+        <div class="section-title"><span>◆</span> שכר קבוע</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-total" id="sub-sal-fixed">₪83,400</span>
+          <div class="chevron open" id="chev-fixsal">▼</div>
+        </div>
+      </div>
+      <div class="section-body" id="body-fixsal">
+        <div class="sub-row"><span class="sub-label">אור</span><input type="range" id="s-or" min="0" max="80000" step="500" value="50000"><span class="sub-val" id="v-or">₪50,000</span></div>
+        <div class="sub-row"><span class="sub-label">רוני</span><input type="range" id="s-roni" min="0" max="40000" step="500" value="20000"><span class="sub-val" id="v-roni">₪20,000</span></div>
+        <div class="sub-row"><span class="sub-label">רוין</span><input type="range" id="s-royn" min="0" max="20000" step="500" value="5000"><span class="sub-val" id="v-royn">₪5,000</span></div>
+        <div class="sub-row"><span class="sub-label">נונה</span><input type="range" id="s-nona" min="0" max="10000" step="500" value="1800"><span class="sub-val" id="v-nona">₪1,800</span></div>
+        <div class="sub-row"><span class="sub-label">קמפיינר</span><input type="range" id="s-camp" min="0" max="10000" step="500" value="3600"><span class="sub-val" id="v-camp">₪3,600</span></div>
+        <div class="sub-row"><span class="sub-label">צלם</span><input type="range" id="s-tzalam" min="0" max="10000" step="500" value="3000"><span class="sub-val" id="v-tzalam">₪3,000</span></div>
+      </div>
+    </div>
+
+    <!-- OPERATIONS -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('ops')">
+        <div class="section-title"><span>◆</span> תפעול</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-total" id="sub-ops">₪63,640</span>
+          <div class="chevron open" id="chev-ops">▼</div>
+        </div>
+      </div>
+      <div class="section-body" id="body-ops">
+        <div class="sub-row"><span class="sub-label">שכר משרד</span><input type="range" id="s-misrad" min="0" max="20000" step="500" value="7500"><span class="sub-val" id="v-misrad">₪7,500</span></div>
+        <div class="sub-row"><span class="sub-label">ארנונה</span><input type="range" id="s-arnona" min="0" max="10000" step="100" value="2640"><span class="sub-val" id="v-arnona">₪2,640</span></div>
+        <div class="sub-row"><span class="sub-label">חשמל</span><input type="range" id="s-chashmal" min="0" max="10000" step="100" value="3000"><span class="sub-val" id="v-chashmal">₪3,000</span></div>
+        <div class="sub-row"><span class="sub-label">עו"ד</span><input type="range" id="s-od" min="0" max="10000" step="200" value="1000"><span class="sub-val" id="v-od">₪1,000</span></div>
+        <div class="sub-row"><span class="sub-label">בלתמים</span><input type="range" id="s-balt" min="0" max="30000" step="500" value="10000"><span class="sub-val" id="v-balt">₪10,000</span></div>
+        <div class="sub-row"><span class="sub-label">כיבוד</span><input type="range" id="s-kibud" min="0" max="5000" step="100" value="2000"><span class="sub-val" id="v-kibud">₪2,000</span></div>
+        <div class="sub-row"><span class="sub-label">רכבים</span><input type="range" id="s-cars" min="0" max="10000" step="500" value="2000"><span class="sub-val" id="v-cars">₪2,000</span></div>
+        <div class="sub-row"><span class="sub-label">רואה חשבון</span><input type="range" id="s-rac" min="0" max="10000" step="100" value="3500"><span class="sub-val" id="v-rac">₪3,500</span></div>
+        <div class="sub-row"><span class="sub-label">באפר שכירויות</span><input type="range" id="s-buffer" min="0" max="60000" step="1000" value="30000"><span class="sub-val" id="v-buffer">₪30,000</span></div>
+      </div>
+    </div>
+
+    <!-- SYSTEMS -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('sys')">
+        <div class="section-title"><span>◆</span> מערכות</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-total" id="sub-sys">₪10,437</span>
+          <div class="chevron open" id="chev-sys">▼</div>
+        </div>
+      </div>
+      <div class="section-body" id="body-sys">
+        <div class="sub-row"><span class="sub-label">פאוורלינק</span><input type="range" id="s-pl" min="0" max="8000" step="100" value="3500"><span class="sub-val" id="v-pl">₪3,500</span></div>
+        <div class="sub-row"><span class="sub-label">פודקאסט</span><input type="range" id="s-pod" min="0" max="8000" step="100" value="4300"><span class="sub-val" id="v-pod">₪4,300</span></div>
+        <div class="sub-row"><span class="sub-label">טלפונים</span><input type="range" id="s-phones" min="0" max="5000" step="50" value="1250"><span class="sub-val" id="v-phones">₪1,250</span></div>
+        <div class="sub-row"><span class="sub-label">HOMELI</span><input type="range" id="s-homeli" min="0" max="2000" step="50" value="400"><span class="sub-val" id="v-homeli">₪400</span></div>
+        <div class="sub-row"><span class="sub-label">אינטרנט</span><input type="range" id="s-net" min="0" max="1000" step="50" value="350"><span class="sub-val" id="v-net">₪350</span></div>
+        <div class="sub-row"><span class="sub-label">מאני צ'אט</span><input type="range" id="s-mc" min="0" max="500" step="10" value="49"><span class="sub-val" id="v-mc">₪49</span></div>
+        <div class="sub-row"><span class="sub-label">שאר</span><input type="range" id="s-sys-other" min="0" max="2000" step="50" value="588"><span class="sub-val" id="v-sys-other">₪588</span></div>
+      </div>
+    </div>
+
+    <!-- ADS -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('ads')">
+        <div class="section-title"><span>◆</span> פרסום</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-total" id="sub-ads">₪40,000</span>
+          <div class="chevron open" id="chev-ads">▼</div>
+        </div>
+      </div>
+      <div class="section-body" id="body-ads">
+        <div class="sub-row"><span class="sub-label">פייסבוק</span><input type="range" id="s-fb" min="0" max="60000" step="1000" value="20000"><span class="sub-val" id="v-fb">₪20,000</span></div>
+        <div class="sub-row"><span class="sub-label">טיקטוק</span><input type="range" id="s-tt" min="0" max="40000" step="1000" value="12000"><span class="sub-val" id="v-tt">₪12,000</span></div>
+        <div class="sub-row"><span class="sub-label">ניהול אינסטגרם</span><input type="range" id="s-ig" min="0" max="20000" step="500" value="8000"><span class="sub-val" id="v-ig">₪8,000</span></div>
+      </div>
+    </div>
+
+  </div><!-- /sidebar -->
+
+  <!-- CONTENT (dashboard) -->
+  <div class="content" id="dashContent">
+
+    <!-- METRICS -->
+    <div class="metrics-grid">
+      <div class="metric-card blue">
+        <div class="metric-label">מחזור חודשי</div>
+        <div class="metric-value blue" id="out-rev">₪0</div>
+        <div class="metric-sub" id="out-deals-count">0 עסקאות</div>
+      </div>
+      <div class="metric-card red">
+        <div class="metric-label">סה"כ הוצאות</div>
+        <div class="metric-value neutral" id="out-exp">₪0</div>
+        <div class="metric-sub" id="out-exp-pct">0% ממחזור</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">רווח / הפסד</div>
+        <div class="metric-value" id="out-profit">₪0</div>
+        <div class="metric-sub" id="out-margin-sub">0% מהמחזור</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">שכר משתנה</div>
+        <div class="metric-value amber" id="out-varsal">₪0</div>
+        <div class="metric-sub" id="out-varsal-pct">0% ממחזור</div>
+      </div>
+    </div>
+
+    <!-- BE BAR -->
+    <div class="be-bar-card">
+      <div class="be-bar-header">
+        <span class="be-bar-title">נקודת איזון — <span id="out-be-label">₪0</span></span>
+        <span class="status-pill loss" id="status-pill">הפסד</span>
+      </div>
+      <div class="be-progress">
+        <div class="be-fill" id="out-bar" style="width:0%;background:var(--red);"></div>
+      </div>
+      <div class="be-labels">
+        <span>₪0</span>
+        <span id="bar-mid-label">נקודת איזון</span>
+        <span id="bar-max-label">מקסימום</span>
+      </div>
+    </div>
+
+    <!-- BE SCENARIOS -->
+    <div class="be-grid">
+      <div class="be-card not-achieved" id="becard-1">
+        <div class="be-card-label">רק יד 1</div>
+        <div class="be-card-value red" id="be1-val">—</div>
+        <div class="be-card-sub" id="be1-sub">עסקאות</div>
+      </div>
+      <div class="be-card not-achieved" id="becard-2">
+        <div class="be-card-label">רק יד 2</div>
+        <div class="be-card-value red" id="be2-val">—</div>
+        <div class="be-card-sub" id="be2-sub">עסקאות</div>
+      </div>
+      <div class="be-card not-achieved" id="becard-mix">
+        <div class="be-card-label">תמהיל 50/50</div>
+        <div class="be-card-value red" id="bemix-val">—</div>
+        <div class="be-card-sub" id="bemix-sub">עסקאות</div>
+      </div>
+      <div class="be-card not-achieved" id="becard-cur">
+        <div class="be-card-label">תמהיל נוכחי</div>
+        <div class="be-card-value red" id="becur-val">—</div>
+        <div class="be-card-sub" id="becur-sub">עסקאות</div>
+      </div>
+    </div>
+
+    <!-- VAR SAL BREAKDOWN -->
+    <div class="breakdown-card">
+      <div class="breakdown-title">
+        פירוט שכר משתנה
+        <span class="auto-badge-label">מחושב אוטומטית</span>
+      </div>
+      <div id="breakdown-rows"></div>
+    </div>
+
+    <!-- EXPENSE CHART -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">חלוקת הוצאות</div>
+        <div class="donut-wrap">
+          <canvas id="donutChart" width="120" height="120"></canvas>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">הכנסות לפי מקור</div>
+        <div id="revBreakdown"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="history-card" id="historyCard" style="display:none;">
+      <div class="history-title">תרחישים שמורים</div>
+      <div id="historyRows"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- NEW SCENARIO MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">שם לתרחיש</div>
+    <input type="text" class="modal-input" id="scenarioNameInput" placeholder="למשל: יעד Q2, תרחיש שמרן...">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+      <button class="btn btn-primary" onclick="confirmNewScenario()">צור תרחיש</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const fmt = v => '₪' + Math.round(v).toLocaleString('he-IL');
+const fmtK = v => v >= 1000 ? '₪' + (Math.round(v/1000)) + 'K' : fmt(v);
+const pct = v => (v*100).toFixed(1) + '%';
+const g = id => +document.getElementById(id).value;
+const s = (id,val) => { const el=document.getElementById(id); if(el) el.textContent=val; };
+
+// SCENARIOS
+let scenarios = [];
+let activeIdx = 0;
+
+function getInputIds() {
+  return ['s-y1r','s-y1s','s-y2r','s-y2s','s-livuy','s-nihul','s-shif',
+    's-kablan-per','s-mocher-per',
+    's-or','s-roni','s-royn','s-nona','s-camp','s-tzalam',
+    's-misrad','s-arnona','s-chashmal','s-od','s-balt','s-kibud','s-cars','s-rac','s-buffer',
+    's-pl','s-pod','s-phones','s-homeli','s-net','s-mc','s-sys-other',
+    's-fb','s-tt','s-ig'];
+}
+
+function captureState() {
+  const state = {};
+  getInputIds().forEach(id => state[id] = g(id));
+  return state;
+}
+
+function applyState(state) {
+  getInputIds().forEach(id => {
+    const el = document.getElementById(id);
+    if (el && state[id] !== undefined) el.value = state[id];
+  });
+  calc();
+}
+
+function saveScenario() {
+  if (scenarios[activeIdx]) {
+    scenarios[activeIdx].state = captureState();
+    scenarios[activeIdx].profit = lastProfit;
+    scenarios[activeIdx].revenue = lastRevenue;
+    scenarios[activeIdx].savedAt = new Date().toLocaleDateString('he-IL');
+    renderScenarioBar();
+    renderHistory();
+    showToast('תרחיש נשמר');
+  }
+}
+
+function switchScenario(idx) {
+  if (scenarios[activeIdx]) scenarios[activeIdx].state = captureState();
+  activeIdx = idx;
+  if (scenarios[idx] && scenarios[idx].state) applyState(scenarios[idx].state);
+  else calc();
+  renderScenarioBar();
+}
+
+function renderScenarioBar() {
+  const bar = document.getElementById('scenarioBar');
+  bar.innerHTML = '';
+  scenarios.forEach((sc, i) => {
+    const tab = document.createElement('button');
+    tab.className = 'scenario-tab' + (i === activeIdx ? ' active' : '');
+    tab.innerHTML = `<span>${sc.name}</span>`;
+    if (i > 0) {
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'close-btn';
+      closeBtn.textContent = '×';
+      closeBtn.onclick = (e) => { e.stopPropagation(); removeScenario(i); };
+      tab.appendChild(closeBtn);
+    }
+    tab.onclick = () => switchScenario(i);
+    bar.appendChild(tab);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.className = 'add-scenario';
+  addBtn.textContent = '+ הוסף תרחיש';
+  addBtn.onclick = openNewScenarioModal;
+  bar.appendChild(addBtn);
+}
+
+function removeScenario(idx) {
+  scenarios.splice(idx, 1);
+  if (activeIdx >= scenarios.length) activeIdx = scenarios.length - 1;
+  renderScenarioBar();
+  renderHistory();
+}
+
+function openNewScenarioModal() {
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('scenarioNameInput').value = '';
+  document.getElementById('scenarioNameInput').focus();
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function confirmNewScenario() {
+  const name = document.getElementById('scenarioNameInput').value.trim() || 'תרחיש ' + (scenarios.length + 1);
+  if (scenarios[activeIdx]) scenarios[activeIdx].state = captureState();
+  const newSc = { name, state: captureState(), profit: 0, revenue: 0, savedAt: new Date().toLocaleDateString('he-IL') };
+  scenarios.push(newSc);
+  activeIdx = scenarios.length - 1;
+  renderScenarioBar();
+  closeModal();
+  showToast('תרחיש חדש נוצר: ' + name);
+}
+
+function renderHistory() {
+  const rows = scenarios.filter((_,i) => i > 0 || scenarios.length > 1);
+  const card = document.getElementById('historyCard');
+  const container = document.getElementById('historyRows');
+  if (scenarios.length <= 1) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  container.innerHTML = scenarios.map((sc, i) => `
+    <div class="history-row" onclick="switchScenario(${i})">
+      <span class="history-name">${sc.name}</span>
+      <span class="history-date">${sc.savedAt || '—'}</span>
+      <span class="history-profit ${sc.profit >= 0 ? 'pos' : 'neg'}">${sc.profit !== undefined ? fmt(sc.profit) : '—'}</span>
+    </div>
+  `).join('');
+}
+
+// TOGGLE SECTIONS
+function toggleSection(key) {
+  const body = document.getElementById('body-' + key);
+  const chev = document.getElementById('chev-' + key);
+  if (!body) return;
+  const isOpen = !body.classList.contains('collapsed');
+  body.classList.toggle('collapsed', isOpen);
+  if (chev) chev.classList.toggle('open', !isOpen);
+}
+
+// CALC
+function calcIdo(revenue) {
+  const threshold = 472000;
+  if (revenue <= threshold) return Math.max(15000, revenue * 0.04);
+  return Math.max(15000, threshold * 0.04) + (revenue - threshold) * 0.10;
+}
+
+function calcMor(totalDeals, livuy) {
+  const perDeal = totalDeals<=2?500:totalDeals<=6?1250:totalDeals<=10?1500:2000;
+  return (totalDeals * perDeal) + (livuy * 300);
+}
+
+function calcVarSal(revenue, y1, y2, livuy) {
+  const total = y1 + y2;
+  const ido = calcIdo(revenue);
+  const snir = total * 2000;
+  const arye = y2 * 3750;
+  const mor = calcMor(total, livuy);
+  const tamara = livuy * 600;
+  const moshe = total * 1000;
+  return {ido, snir, arye, mor, tamara, moshe, total: ido+snir+arye+mor+tamara+moshe};
+}
+
+let lastProfit = 0, lastRevenue = 0;
+
+function calc() {
+  const kablanPer = g('s-kablan-per'), mocherPer = g('s-mocher-per');
+  const avgY1 = 40000 + kablanPer, avgY1s = 60000 + kablanPer;
+  const avgY2 = 50000 + mocherPer, avgY2s = 30000 + mocherPer;
+  const y1r=g('s-y1r'),y1s=g('s-y1s'),y2r=g('s-y2r'),y2s=g('s-y2s'),livuy=g('s-livuy');
+  const y1Deals=y1r+y1s, y2Deals=y2r+y2s, totalDeals=y1Deals+y2Deals;
+
+  // update slider display values
+  getInputIds().forEach(id => {
+    const el = document.getElementById(id);
+    const vid = id.replace('s-','v-');
+    const vEl = document.getElementById(vid);
+    if (!el || !vEl) return;
+    const v = +el.value;
+    const isCount = ['s-y1r','s-y1s','s-y2r','s-y2s','s-livuy','s-nihul','s-shif'].includes(id);
+    vEl.textContent = isCount ? v : fmt(v);
+  });
+
+  const y1Rev = y1r*avgY1 + y1s*avgY1s;
+  const y2Rev = y2r*avgY2 + y2s*avgY2s;
+  const extraRev = livuy*5000 + g('s-nihul')*1000 + g('s-shif')*5000;
+  const revenue = y1Rev + y2Rev + extraRev;
+
+  // notes
+  const n1=document.getElementById('note-y1');
+  if(n1) n1.innerHTML='יד 1 רגיל = '+fmt(40000)+' + '+fmt(kablanPer)+' = <strong>'+fmt(avgY1)+'</strong>';
+  const n2=document.getElementById('note-y2');
+  if(n2) n2.innerHTML='יד 2 רגיל = '+fmt(50000)+' + '+fmt(mocherPer)+' = <strong>'+fmt(avgY2)+'</strong>';
+
+  s('sub-y1', fmt(y1Rev));
+  s('sub-y2', fmt(y2Rev));
+  s('sub-extra', fmt(extraRev));
+  s('avg-y1-badge', fmt(y1Deals>0?Math.round(y1Rev/y1Deals):avgY1)+'/עסקה');
+  s('avg-y2-badge', fmt(y2Deals>0?Math.round(y2Rev/y2Deals):avgY2)+'/עסקה');
+
+  const varSal = calcVarSal(revenue, y1Deals, y2Deals, livuy);
+  const morRate = totalDeals<=2?500:totalDeals<=6?1250:totalDeals<=10?1500:2000;
+
+  s('v-ido-calc', fmt(varSal.ido));
+  s('f-ido', revenue<=472000?(revenue*0.04>=15000?'4% מ-'+fmt(revenue):'הגנת שכר ₪15K'):'4%×₪472K + 10% על עודף');
+  s('v-snir-calc', fmt(varSal.snir)); s('f-snir','₪2,000 × '+totalDeals+' עסקאות');
+  s('v-arye-calc', fmt(varSal.arye)); s('f-arye','₪3,750 × '+y2Deals+' יד 2');
+  s('v-mor-calc', fmt(varSal.mor)); s('f-mor', fmt(morRate)+'/עסקה × '+totalDeals+' + ₪300×'+livuy+' ליווי');
+  s('v-tamara-calc', fmt(varSal.tamara)); s('f-tamara','₪600 × '+livuy+' ליווי');
+  s('v-moshe-calc', fmt(varSal.moshe)); s('f-moshe','₪1,000 × '+totalDeals+' עסקאות');
+  s('sub-sal-var', fmt(varSal.total));
+
+  const salFixed = g('s-or')+g('s-roni')+g('s-royn')+g('s-nona')+g('s-camp')+g('s-tzalam');
+  const ops = g('s-misrad')+g('s-arnona')+g('s-chashmal')+g('s-od')+g('s-balt')+g('s-kibud')+g('s-cars')+g('s-rac')+g('s-buffer');
+  const sys = g('s-pl')+g('s-pod')+g('s-phones')+g('s-homeli')+g('s-net')+g('s-mc')+g('s-sys-other');
+  const ads = g('s-fb')+g('s-tt')+g('s-ig');
+
+  s('sub-sal-fixed', fmt(salFixed));
+  s('sub-ops', fmt(ops));
+  s('sub-sys', fmt(sys));
+  s('sub-ads', fmt(ads));
+
+  const totalExp = salFixed + varSal.total + ops + sys + ads;
+  const profit = revenue - totalExp;
+  const margin = revenue > 0 ? profit/revenue : 0;
+
+  lastProfit = profit; lastRevenue = revenue;
+
+  // metrics
+  s('out-rev', fmt(revenue));
+  s('out-deals-count', totalDeals + ' עסקאות' + (livuy>0?' + '+livuy+' ליווי':''));
+  s('out-exp', fmt(totalExp));
+  s('out-exp-pct', revenue>0 ? pct(totalExp/revenue)+' ממחזור' : '—');
+  s('out-profit', fmt(profit));
+  s('out-margin-sub', revenue>0 ? pct(Math.abs(margin))+' '+(profit>=0?'רווח':'הפסד') : '—');
+  s('out-varsal', fmt(varSal.total));
+  s('out-varsal-pct', revenue>0 ? pct(varSal.total/revenue)+' ממחזור' : '—');
+
+  const profitEl = document.getElementById('out-profit');
+  if(profitEl) profitEl.className = 'metric-value ' + (profit>0?'green':profit<0?'red':'amber');
+
+  // status
+  const pill = document.getElementById('status-pill');
+  if(profit>0){pill.textContent='רווחי';pill.className='status-pill profit';}
+  else if(profit===0){pill.textContent='איזון';pill.className='status-pill break';}
+  else{pill.textContent='הפסד ₪'+Math.abs(Math.round(profit)).toLocaleString('he-IL');pill.className='status-pill loss';}
+
+  // BE bar
+  s('out-be-label', fmt(totalExp));
+  const maxBar = Math.max(totalExp*1.5, revenue*1.1, 1);
+  const fill = Math.min(revenue/maxBar*100, 100);
+  const barEl = document.getElementById('out-bar');
+  barEl.style.width = fill+'%';
+  barEl.style.background = profit>=0?'var(--green)':revenue/totalExp>0.8?'var(--amber)':'var(--red)';
+  s('bar-mid-label', fmtK(totalExp)+' (איזון)');
+  s('bar-max-label', fmtK(maxBar));
+
+  // BE scenarios
+  const fixedBase = salFixed + ops + sys + ads;
+  function findBE(scenFn, max=60) {
+    for(let n=1;n<=max;n++){
+      const{rev,varS}=scenFn(n);
+      if(rev>=fixedBase+varS) return n;
+    }
+    return '50+';
+  }
+
+  const be1n=findBE(n=>({rev:n*avgY1+livuy*5000,varS:calcVarSal(n*avgY1+livuy*5000,n,0,livuy).total}));
+  const be2n=findBE(n=>({rev:n*avgY2+livuy*5000,varS:calcVarSal(n*avgY2+livuy*5000,0,n,livuy).total}));
+  const beMn=findBE(n=>{const h1=Math.ceil(n/2),h2=n-h1;const r=h1*avgY1+h2*avgY2+livuy*5000;return{rev:r,varS:calcVarSal(r,h1,h2,livuy).total};});
+  const beCn=findBE(n=>{const r1=y1Deals+y2Deals>0?y1Deals/(y1Deals+y2Deals):0.5;const d1=Math.round(n*r1),d2=n-d1;const r=d1*avgY1+d2*avgY2+livuy*5000;return{rev:r,varS:calcVarSal(r,d1,d2,livuy).total};});
+
+  const setBeCard=(cardId,valId,subId,n,achieved)=>{
+    const card=document.getElementById(cardId);
+    const val=document.getElementById(valId);
+    const sub=document.getElementById(subId);
+    if(!card||!val||!sub) return;
+    val.textContent=n;
+    val.className='be-card-value '+(achieved?'green':'red');
+    sub.textContent=typeof n==='number'?'עסקאות מינימום':'';
+    card.className='be-card '+(achieved?'achieved':'not-achieved');
+  };
+
+  setBeCard('becard-1','be1-val','be1-sub',be1n,typeof be1n==='number'&&y1Deals>=be1n);
+  setBeCard('becard-2','be2-val','be2-sub',be2n,typeof be2n==='number'&&y2Deals>=be2n);
+  setBeCard('becard-mix','bemix-val','bemix-sub',beMn,typeof beMn==='number'&&totalDeals>=beMn);
+  setBeCard('becard-cur','becur-val','becur-sub',beCn,typeof beCn==='number'&&totalDeals>=beCn);
+
+  // VAR SAL breakdown bars
+  const maxVarItem = Math.max(varSal.ido,varSal.snir,varSal.arye,varSal.mor,varSal.tamara,varSal.moshe,1);
+  const breakdownData = [
+    {name:'עידו', formula: document.getElementById('f-ido')?.textContent||'', val:varSal.ido},
+    {name:'שניר', formula:'₪2,000 × '+totalDeals+' עסקאות', val:varSal.snir},
+    {name:'אריה', formula:'₪3,750 × '+y2Deals+' יד 2', val:varSal.arye},
+    {name:'מור', formula:fmt(morRate)+'/עסקה × '+totalDeals, val:varSal.mor},
+    {name:'תמרה', formula:'₪600 × '+livuy+' ליווי', val:varSal.tamara},
+    {name:'משה', formula:'₪1,000 × '+totalDeals, val:varSal.moshe},
+  ];
+  const bdContainer = document.getElementById('breakdown-rows');
+  if(bdContainer) {
+    bdContainer.innerHTML = breakdownData.map(row => `
+      <div class="breakdown-row">
+        <span class="breakdown-name">${row.name}</span>
+        <span class="breakdown-formula">${row.formula}</span>
+        <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${Math.round(row.val/maxVarItem*100)}%"></div></div>
+        <span class="breakdown-val">${fmt(row.val)}</span>
+      </div>
+    `).join('');
+  }
+
+  // DONUT CHART
+  drawDonut([
+    {label:'שכר קבוע', val:salFixed, color:'#4f7cff'},
+    {label:'שכר משתנה', val:varSal.total, color:'#f5a623'},
+    {label:'תפעול', val:ops, color:'#22c98b'},
+    {label:'מערכות', val:sys, color:'#a78bfa'},
+    {label:'פרסום', val:ads, color:'#ff5b5b'},
+  ]);
+
+  // REV BREAKDOWN
+  const revData = [
+    {label:'יד 1', val:y1Rev, color:'#4f7cff'},
+    {label:'יד 2', val:y2Rev, color:'#22c98b'},
+    {label:'הכנסות נוספות', val:extraRev, color:'#f5a623'},
+  ];
+  const revContainer = document.getElementById('revBreakdown');
+  if(revContainer && revenue > 0) {
+    revContainer.innerHTML = revData.filter(r=>r.val>0).map(r=>`
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px;">
+          <span style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:${r.color};display:inline-block;"></span>${r.label}</span>
+          <span style="color:var(--text);font-weight:600;">${fmt(r.val)} <span style="color:var(--text3);font-weight:400;">(${pct(r.val/revenue)})</span></span>
+        </div>
+        <div style="height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;">
+          <div style="height:100%;background:${r.color};width:${Math.round(r.val/revenue*100)}%;border-radius:3px;transition:width 0.4s;"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function drawDonut(data) {
+  const canvas = document.getElementById('donutChart');
+  const legend = document.getElementById('donutLegend');
+  if (!canvas || !legend) return;
+  const ctx = canvas.getContext('2d');
+  const total = data.reduce((a,b)=>a+b.val,0);
+  if (total === 0) { ctx.clearRect(0,0,120,120); legend.innerHTML=''; return; }
+
+  ctx.clearRect(0,0,120,120);
+  let start = -Math.PI/2;
+  const cx=60, cy=60, r=50, ir=32;
+
+  data.forEach(d => {
+    if(d.val===0) return;
+    const slice = (d.val/total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,start+slice);
+    ctx.closePath();
+    ctx.fillStyle = d.color;
+    ctx.fill();
+    start += slice;
+  });
+
+  ctx.beginPath();
+  ctx.arc(cx,cy,ir,0,Math.PI*2);
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface') || '#13161d';
+  ctx.fill();
+
+  legend.innerHTML = data.filter(d=>d.val>0).map(d=>`
+    <div class="legend-item">
+      <span class="legend-dot" style="background:${d.color}"></span>
+      <span>${d.label}</span>
+      <span class="legend-val">${pct(d.val/total)}</span>
+    </div>
+  `).join('');
+}
+
+function exportPDF() {
+  saveScenario();
+  window.print();
+  showToast('פותח תצוגת הדפסה...');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.ctrlKey||e.metaKey) && e.key==='s') { e.preventDefault(); saveScenario(); }
+});
+
+document.getElementById('scenarioNameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') confirmNewScenario();
+});
+
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+
+// INIT
+scenarios.push({ name: 'תרחיש נוכחי', state: null, profit: 0, revenue: 0, savedAt: new Date().toLocaleDateString('he-IL') });
+
+getInputIds().forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', calc);
+});
+
+calc();
+</script>
+</body>
+</html>
